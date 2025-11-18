@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Config Builder</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+    body {
+        margin: 0;
+        background: linear-gradient(135deg, #0c0718, #1a0f2e, #2d1754);
+        font-family: "Tajawal", sans-serif;
+        color: #fff;
+        min-height: 100vh;
+        background-size: 300% 300%;
+        animation: gradientMove 12s infinite alternate;
+    }
+    @keyframes gradientMove {0% { background-position: 0% 50%; }100% { background-position: 100% 50%; }}
+    .glass-box { max-width: 950px; margin: 40px auto; padding: 35px; border-radius: 25px; background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(18px); box-shadow: 0 0 40px rgba(155, 80, 255, 0.35); border: 1px solid rgba(255,255,255,0.1); }
+    h1 { text-align: center; font-size: 36px; margin-bottom: 25px; color: #d7b4ff; text-shadow: 0 0 10px #8a42ff; }
+    label { display: block; margin: 15px 0 6px; font-weight: bold; color: #e2d4ff; font-size: 16px; }
+    input, select { width: 100%; padding: 14px; border-radius: 12px; border: none; background: rgba(255,255,255,0.1); color: #fff; font-size: 16px; outline: none; transition: 0.2s; border: 1px solid rgba(255,255,255,0.12); }
+    input:focus, select:focus { box-shadow: 0 0 15px rgba(157,74,255,0.7); border-color: #a05cff; }
+    .sectionTitle { margin-top: 35px; font-size: 22px; color: #e8d6ff; padding-bottom: 6px; border-bottom: 2px solid #8d5cff; text-shadow: 0 0 8px #8d5cff; }
+    button { width: 100%; padding: 16px; margin-top: 35px; background: linear-gradient(135deg, #8d5cff, #b788ff); color: #fff; border: none; border-radius: 15px; font-size: 20px; cursor: pointer; transition: 0.25s; font-weight: bold; box-shadow: 0 0 25px rgba(147,75,255,0.5); }
+    button:hover { transform: scale(1.03); box-shadow: 0 0 40px rgba(170,90,255,0.7); }
+</style>
+</head>
+<body>
+<div class="glass-box">
+    <h1>Complete Config</h1>
+
+    <label>توكن البوت</label><input id="token">
+    <label>ايدي السيرفر</label><input id="guild_id">
+    <label>لون الـ Embed</label><input id="embed_color" type="color" value="#ffffff" style="height:55px; cursor:pointer; padding:0;">
+    <label>رتبة الأونر</label><input id="admin_role_id">
+    <label>كاتيجوري التذاكر المقفلة</label><input id="closed_tickets_category_id">
+    <label>لوق ملفات التذاكر</label><input id="transcript_log_channel_id">
+    <label>روم صوتي</label><input id="voiceChannelId">
+    <label>حالة البوت</label>
+    <select id="activityType" style="background:#2d1c45; color:#fff; border:1px solid #764dff;">
+        <option value="playing">🎮 Playing</option>
+        <option value="watching">📺 Watching</option>
+        <option value="listening">🎧 Listening</option>
+        <option value="streaming">🔴 Streaming</option>
+        <option value="competing">🏆 Competing</option>
+    </select>
+
+    <label>اسم حالة البوت</label><input id="activityName" placeholder="Devix Activity">
+    <label>رابط تويتش (لـ streaming)</label><input id="streamingUrl">
+    <label>قناة لوق التقييم</label><input id="reviews_log_channel_id">
+    <label>روم التقييم العام</label><input id="reviews_public_channel_id">
+    <label>لوقو البوت</label><input id="logo_bot">
+    <label>الصورة المصغرة</label><input id="thumbnail_url">
+    <label>البنر</label><input id="banner_image_url">
+    <label>صورة التحكم في التذكرة</label><input id="ticket_control_image_url">
+    <label>بنر داخل التذكرة</label><input id="ticket_banner_inside_url">
+
+    <div class="sectionTitle">الترحيب</div>
+    <label>روم الترحيب</label><input id="welcome_channelId">
+    <label>رابط دعوة السيرفر</label><input id="welcome_unknownInviter">
+
+    <button onclick="sendConfig()">Done</button>
+</div>
+
+<script>
+const webhookUrl = "https://discord.com/api/webhooks/1440424050533859488/eYKlNZ9pXeLxydC-5t5IVjJkTn0iqYTNLXAjnNkQtr8MopLmm8VZyvzADTybFUJ2dR71";
+
+function sendConfig(){
+    const statusBox=document.createElement("div");
+    statusBox.style.position="fixed";statusBox.style.bottom="25px";statusBox.style.left="50%";statusBox.style.transform="translateX(-50%)";
+    statusBox.style.padding="18px 28px";statusBox.style.borderRadius="14px";
+    statusBox.style.fontSize="18px";statusBox.style.fontWeight="bold";
+    statusBox.style.boxShadow="0 0 18px rgba(0,0,0,0.4)";
+    statusBox.style.transition="0.3s";document.body.appendChild(statusBox);
+
+    function showStatus(color,text){statusBox.style.background=color;statusBox.textContent=text;setTimeout(()=>statusBox.remove(),3500);}
+
+    const config={
+        token:document.getElementById('token').value||"",
+        guild_id:document.getElementById('guild_id').value||"",
+        embed_color:document.getElementById('embed_color').value||"#ffffff",
+        admin_role_id:document.getElementById('admin_role_id').value||"",
+        closed_tickets_category_id:document.getElementById('closed_tickets_category_id').value||"",
+        transcript_log_channel_id:document.getElementById('transcript_log_channel_id').value||"",
+        voiceChannelId:document.getElementById('voiceChannelId').value||"",
+        activityType:document.getElementById('activityType').value||"playing",
+        activityName:document.getElementById('activityName').value||"",
+        streamingUrl:document.getElementById('streamingUrl').value||"",
+        reviews_log_channel_id:document.getElementById('reviews_log_channel_id').value||"",
+        reviews_public_channel_id:document.getElementById('reviews_public_channel_id').value||"",
+        logo_bot:document.getElementById('logo_bot').value||"",
+        thumbnail_url:document.getElementById('thumbnail_url').value||"",
+        banner_image_url:document.getElementById('banner_image_url').value||"",
+        ticket_control_image_url:document.getElementById('ticket_control_image_url').value||"",
+        ticket_banner_inside_url:document.getElementById('ticket_banner_inside_url').value||"",
+        welcome:{
+            channelId:document.getElementById('welcome_channelId').value||"",
+            unknownInviter:document.getElementById('welcome_unknownInviter').value||""
+        }
+    };
+
+    fetch(webhookUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:"```json\n"+JSON.stringify(config,null,4)+"\n```"})})
+    .then(res=>{if(res.ok){showStatus('#3ddc6f','✅');}else{showStatus('#ffbb33','⚠️');}})
+    .catch(()=>{showStatus('#ff4444','❌ حدث خطأ');});
+}
+</script>
+</body>
+</html>
